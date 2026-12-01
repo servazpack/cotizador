@@ -1,0 +1,1190 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cotizador</title>
+<meta name="description" content="Calcula cuánto cobrar por tus pedidos de papelería y souvenirs personalizados.">
+<meta name="theme-color" content="#1E293B">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cotizador">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --slate:#1E293B; --slate2:#334155; --slate3:#64748B; --line:#E7DCC6;
+  --amber:#F59E0B; --amber2:#D97706; --amberSoft:#FDECC8;
+  --cream:#FFF8EC; --card:#FFFFFF; --ok:#15803D; --okSoft:#DCFCE7; --red:#B91C1C;
+  --radius:18px;
+  --nav-h:68px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--slate);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Poppins,Inter,system-ui,sans-serif;margin:0;line-height:1.2}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:calc(var(--nav-h) + 24px + env(safe-area-inset-bottom))}
+
+/* Header */
+.top{background:var(--slate);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 18px;border-radius:0 0 26px 26px;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:var(--amber);opacity:.95}
+.top::before{content:"";position:absolute;right:52px;top:58px;width:34px;height:34px;border-radius:50%;background:var(--cream);opacity:.9;z-index:1}
+.top .brand{font-family:Poppins,sans-serif;font-weight:800;font-size:11px;letter-spacing:.1em;max-width:66%;text-transform:uppercase;color:var(--amber);position:relative;z-index:2}
+.top h1{font-size:26px;font-weight:800;margin-top:2px;position:relative;z-index:2;max-width:72%}
+.top p{margin:4px 0 0;color:#CBD5E1;font-size:14px;position:relative;z-index:2;max-width:70%}
+
+main{padding:16px}
+section.screen{display:none}
+section.screen.on{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:0 1px 0 rgba(30,41,59,.06),0 6px 18px rgba(30,41,59,.06);border:1px solid #F1E7D3}
+.card h2{font-size:18px;font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.card h3{font-size:15px;font-weight:700;margin:14px 0 8px}
+.muted{color:var(--slate3);font-size:14px}
+.small{font-size:13px}
+.note{background:var(--amberSoft);border-radius:12px;padding:10px 12px;font-size:14px;color:#7C4A03;display:flex;gap:8px;align-items:flex-start}
+.note b{color:#5B3502}
+
+label.f{display:block;font-weight:600;font-size:14px;margin:10px 0 6px}
+.in, select.in, textarea.in{width:100%;min-height:50px;border:2px solid var(--line);background:#FFFDF8;border-radius:14px;padding:10px 14px;font-size:17px;outline:none;transition:border-color .15s}
+textarea.in{min-height:70px;resize:vertical}
+.in:focus{border-color:var(--amber)}
+select.in{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%231E293B' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:40px}
+.row{display:flex;gap:10px}
+.row>*{flex:1;min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 18px;border-radius:14px;border:0;background:var(--amber);color:var(--slate);font-weight:700;font-size:16px;cursor:pointer;width:100%;text-decoration:none;transition:transform .08s,background .15s}
+.btn:active{transform:scale(.98)}
+.btn:hover{background:#FBB12E}
+.btn.dark{background:var(--slate);color:#fff}
+.btn.dark:hover{background:var(--slate2)}
+.btn.ghost{background:transparent;border:2px solid var(--line);color:var(--slate)}
+.btn.ghost:hover{background:#FFF3DC}
+.btn.wa{background:#25D366;color:#073B1C}
+.btn.wa:hover{background:#3BE07A}
+.btn.sm{min-height:42px;padding:8px 12px;font-size:14px;width:auto}
+.btn.danger{background:transparent;color:var(--red);border:2px solid #F3C9C9}
+.btns{display:grid;gap:10px;margin-top:12px}
+.btns.two{grid-template-columns:1fr 1fr}
+.iconbtn{width:46px;min-width:46px;height:50px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--slate3)}
+.iconbtn:hover{background:#FFF3DC}
+
+/* Order lines */
+.line{border:2px dashed var(--line);border-radius:16px;padding:12px;margin-bottom:10px;background:#FFFCF6}
+.line .top-row{display:flex;gap:8px;align-items:center}
+.line .top-row select{flex:1}
+.line .qty{display:flex;gap:8px;align-items:center;margin-top:8px}
+.stepper{display:flex;align-items:center;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.stepper button{width:50px;height:50px;border:0;background:#FFF3DC;font-size:24px;font-weight:700;cursor:pointer;color:var(--slate)}
+.stepper input{width:76px;height:50px;border:0;text-align:center;font-size:20px;font-weight:700;outline:none;background:#fff}
+.line .meta{font-size:13px;color:var(--slate3);margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-weight:600;font-size:14px;cursor:pointer;min-height:38px}
+.chip.on{background:var(--slate);border-color:var(--slate);color:#fff}
+
+/* Result */
+.result{background:var(--slate);color:#fff;border:0}
+.result .big{font-family:Poppins,sans-serif;font-size:44px;font-weight:800;color:var(--amber);line-height:1.05;letter-spacing:-.01em}
+.result .lbl{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:#CBD5E1;font-weight:600}
+.result .sub{color:#E2E8F0;font-size:15px;margin-top:4px}
+.result .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pill{background:rgba(255,255,255,.09);border-radius:12px;padding:8px 12px;font-size:14px}
+.pill b{display:block;font-size:17px;color:#fff}
+.pill.amber{background:var(--amber);color:var(--slate)}
+.pill.amber b{color:var(--slate)}
+.result .strike{text-decoration:line-through;color:#94A3B8;font-size:18px;font-weight:600;margin-left:6px}
+
+table.t{width:100%;border-collapse:collapse;font-size:15px}
+table.t td,table.t th{padding:9px 4px;border-bottom:1px solid #F1E7D3;text-align:right;vertical-align:top}
+table.t td:first-child,table.t th:first-child{text-align:left}
+table.t td:not(:first-child){white-space:nowrap;padding-left:10px}
+table.t th{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--slate3);font-weight:700}
+table.t tr.total td{font-weight:800;border-bottom:0;font-size:16px}
+table.t tr.hl td{background:#FFF6E2}
+table.t .d{display:block;font-size:12px;color:var(--slate3);font-weight:400}
+
+details.box{border-radius:14px;background:#FFFCF6;border:1px solid #F1E7D3;padding:0 12px;margin-top:10px}
+details.box summary{cursor:pointer;font-weight:700;padding:12px 0;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.box summary::-webkit-details-marker{display:none}
+details.box summary::after{content:"+";font-size:22px;color:var(--amber2)}
+details.box[open] summary::after{content:"−"}
+
+/* Lists */
+.item{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #F1E7D3}
+.item:last-child{border-bottom:0}
+.item .grow{flex:1;min-width:0}
+.item .t1{font-weight:700}
+.item .t2{font-size:13px;color:var(--slate3)}
+.cost-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.cost-row .name{flex:1;min-width:0;font-weight:600;font-size:15px}
+.cost-row .name small{display:block;font-weight:400;color:var(--slate3);font-size:12px}
+.cost-row .val{width:118px;flex:none}
+.cost-row .val .in{text-align:right;padding:8px 10px;min-height:48px}
+.cost-row .iconbtn{height:48px;width:44px;min-width:44px;font-size:18px}
+.cost-row.ed{flex-wrap:wrap;padding-bottom:10px;border-bottom:1px dashed #F1E7D3;margin-bottom:10px}
+.cost-row.ed .name{flex:1 1 100%}
+.cost-row.ed .name .in{min-height:44px;font-size:15px;padding:8px 10px}
+.cost-row.ed .val{flex:1;width:auto}
+.cost-row .iconbtn.x{color:var(--red)}
+.rule-help{background:#F8FAFC;border-radius:10px;padding:8px 10px;font-size:13px;color:var(--slate3);margin-top:8px}
+.install{display:flex;gap:10px;align-items:center}
+.install .grow{flex:1}
+.pref{position:relative}
+.pref span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--slate3);font-weight:600;pointer-events:none;font-size:15px}
+.pref .in{padding-left:34px}
+
+.order{border:1px solid #F1E7D3;border-radius:16px;padding:12px;margin-bottom:10px;background:#fff}
+.order .hd{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.order .amt{font-family:Poppins,sans-serif;font-weight:800;font-size:20px;white-space:nowrap}
+.badge{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.badge.presupuestado{background:#E2E8F0;color:var(--slate)}
+.badge.senado{background:var(--amberSoft);color:#7C4A03}
+.badge.entregado{background:var(--okSoft);color:var(--ok)}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--slate);color:#fff;border-radius:16px;padding:12px}
+.stat b{display:block;font-family:Poppins,sans-serif;font-size:22px;color:var(--amber)}
+.stat span{font-size:13px;color:#CBD5E1}
+.stat.light{background:#fff;color:var(--slate);border:1px solid #F1E7D3}
+.stat.light b{color:var(--slate)}
+.stat.light span{color:var(--slate3)}
+.empty{text-align:center;padding:24px 8px;color:var(--slate3)}
+.empty .e{font-size:40px}
+
+/* Bottom nav */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #EFE3CC;display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:20;box-shadow:0 -6px 20px rgba(30,41,59,.06)}
+nav.tabs .wrap{display:flex;width:100%;max-width:560px}
+nav.tabs button{flex:1;height:var(--nav-h);border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:600;color:var(--slate3);cursor:pointer;position:relative}
+nav.tabs button .ic{font-size:22px;line-height:1;filter:grayscale(1);opacity:.75}
+nav.tabs button.on{color:var(--slate)}
+nav.tabs button.on .ic{filter:none;opacity:1}
+nav.tabs button.on::before{content:"";position:absolute;top:0;left:28%;right:28%;height:4px;border-radius:0 0 4px 4px;background:var(--amber)}
+
+/* Sheet / modal */
+.sheet-bg{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:40;display:none;align-items:flex-end;justify-content:center}
+.sheet-bg.on{display:flex}
+.sheet{background:var(--cream);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));animation:up .2s ease}
+@keyframes up{from{transform:translateY(30px);opacity:.5}to{transform:none;opacity:1}}
+.sheet h2{font-size:20px;margin-bottom:6px}
+.sheet .grab{width:44px;height:5px;border-radius:9px;background:#E2D4B8;margin:0 auto 12px}
+.chk{display:flex;align-items:center;gap:10px;font-weight:600;padding:10px 0;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--amber2)}
+.extra-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.extra-row select{flex:1}
+.extra-row .in.n{width:84px;flex:none;text-align:center}
+
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--slate);color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;font-size:15px;opacity:0;pointer-events:none;transition:all .2s;z-index:60;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.msgbox{white-space:pre-wrap;background:#E7F9EE;border:1px solid #BFEBD0;border-radius:14px;padding:12px;font-size:15px;color:#0B3B20}
+.foot{text-align:center;color:var(--slate3);font-size:12px;padding:6px 0 10px}
+@media (min-width:600px){ .top h1{font-size:30px} }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">La Biblia de la Personalización</div>
+    <h1 id="screenTitle">Cotizador</h1>
+    <p id="screenSub">Carga el pedido y te digo cuánto cobrar.</p>
+  </header>
+
+  <main>
+    <!-- ============ COTIZAR ============ -->
+    <section class="screen on" id="s-cotizar">
+      <div class="note" id="demoWarn" style="display:none;margin-bottom:14px;cursor:pointer" role="button"></div>
+      <div class="card">
+        <h2>🧾 Nuevo pedido</h2>
+        <div id="lines"></div>
+        <button class="btn ghost" id="addLine">＋ Sumar otro producto (kit)</button>
+        <details class="box" id="orderOpts">
+          <summary>Diseño, cliente y entrega</summary>
+          <label class="f" for="o-diseno">Minutos de diseño (se cobran una vez por pedido)</label>
+          <input class="in" id="o-diseno" inputmode="decimal" autocomplete="off">
+          <label class="f" for="o-cliente">Nombre del cliente</label>
+          <input class="in" id="o-cliente" placeholder="Ej.: Ana" autocomplete="off">
+          <label class="f" for="o-tel">WhatsApp del cliente (opcional)</label>
+          <input class="in" id="o-tel" inputmode="tel" placeholder="Con código de país, ej.: 5491122334455" autocomplete="off">
+          <label class="f" for="o-tema">Tema o detalles (opcional)</label>
+          <input class="in" id="o-tema" placeholder="Ej.: Unicornios, 5 años" autocomplete="off">
+          <label class="f" for="o-entrega">Fecha de entrega</label>
+          <input class="in" id="o-entrega" type="date">
+          <div style="height:12px"></div>
+        </details>
+      </div>
+
+      <div class="card result" id="resultCard"></div>
+
+      <div class="card" id="kitCard" style="display:none">
+        <h2>🎁 Descuento por kit</h2>
+        <p class="muted" style="margin:0">Opcional: un pequeño descuento cuando te piden varios productos juntos.</p>
+        <div class="chips" id="kitChips"></div>
+      </div>
+
+      <div class="card">
+        <h2>🔍 ¿De dónde sale el precio?</h2>
+        <div id="breakdown"></div>
+      </div>
+
+      <div class="card">
+        <h2>📊 Escalones de precio</h2>
+        <p class="muted" style="margin:0 0 8px">Precios por cantidad para publicar en tu catálogo o estados.</p>
+        <select class="in" id="tierProduct"></select>
+        <div id="tiers" style="margin-top:8px"></div>
+        <div class="btns"><button class="btn ghost" id="copyTiers">📋 Copiar escalones</button></div>
+      </div>
+
+      <div class="card">
+        <h2>💬 Presupuesto para WhatsApp</h2>
+        <div class="msgbox" id="msgPreview"></div>
+        <div class="btns">
+          <button class="btn wa" id="sendWa">Enviar por WhatsApp</button>
+          <div class="btns two" style="margin-top:0">
+            <button class="btn ghost" id="copyMsg">📋 Copiar</button>
+            <button class="btn ghost" id="shareMsg">📤 Compartir</button>
+          </div>
+          <button class="btn dark" id="saveOrder">💾 Guardar en historial</button>
+          <button class="btn ghost" id="newOrder">🧹 Empezar un pedido nuevo</button>
+        </div>
+      </div>
+      <div class="note">💡 <span><b>Calcula con tus costos reales.</b> Los precios son una referencia: revisa tus costos en “Mis costos” y ajusta según tu zona y tu trabajo.</span></div>
+    </section>
+
+    <!-- ============ HISTORIAL ============ -->
+    <section class="screen" id="s-historial">
+      <div class="card">
+        <h2>📅 Este mes</h2>
+        <div class="statgrid" id="monthStats"></div>
+      </div>
+      <div class="card">
+        <h2>🗂️ Pedidos guardados</h2>
+        <div class="chips" id="histFilter" style="margin:0 0 10px"></div>
+        <div id="histList"></div>
+      </div>
+    </section>
+
+    <!-- ============ PRODUCTOS ============ -->
+    <section class="screen" id="s-productos">
+      <div class="card">
+        <h2>🎀 Mis productos</h2>
+        <p class="muted" style="margin:0 0 6px">Los 11 productos del libro ya están cargados. Toca uno para cambiar sus datos.</p>
+        <div id="prodList"></div>
+        <div class="btns">
+          <button class="btn" id="newProd">＋ Crear un producto propio</button>
+          <button class="btn ghost" id="resetProds">↺ Restaurar los 11 productos del libro</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ COSTOS ============ -->
+    <section class="screen" id="s-costos">
+      <div class="note" style="margin-bottom:14px">✏️ <span>Vienen cargados <b>los valores de ejemplo del libro</b>. Cámbialos por lo que pagas tú: toca 🧮 para calcular cada uno.</span></div>
+      <div class="card">
+        <h2>⚙️ Lo básico</h2>
+        <label class="f" for="c-pais">¿Dónde vendes?</label>
+        <select class="in" id="c-pais"></select>
+        <p class="muted small" style="margin:6px 0 0">Elige tu país y se cargan la moneda y la forma de escribir los números. También puedes cambiarlas a mano.</p>
+        <div class="grid2">
+          <div><label class="f" for="c-moneda">Moneda (símbolo)</label><input class="in" id="c-moneda" maxlength="5" autocomplete="off"></div>
+          <div><label class="f" for="c-formato">Números</label>
+            <select class="in" id="c-formato"><option value="coma">1.234,50</option><option value="punto">1,234.50</option></select></div>
+        </div>
+        <label class="f" for="c-hora">Valor de tu hora de trabajo</label>
+        <div class="row"><div class="pref"><span class="cur"></span><input class="in" id="c-hora" inputmode="decimal" autocomplete="off"></div></div>
+        <p class="muted small" style="margin:6px 0 0">Lo que cobrarías por una hora de tu trabajo (diseño, impresión, corte y armado).</p>
+        <label class="f" for="c-desgaste">Desgaste del equipo por hoja</label>
+        <div class="pref"><span class="cur"></span><input class="in" id="c-desgaste" inputmode="decimal" autocomplete="off"></div>
+        <p class="muted small" style="margin:6px 0 0">Cubre lo que se gasta la impresora, la guillotina y las cuchillas. El libro sugiere 0,05 por hoja.</p>
+        <label class="f" for="c-diseno">Minutos de diseño por pedido (por defecto)</label>
+        <input class="in" id="c-diseno" inputmode="decimal" autocomplete="off">
+      </div>
+      <div class="card" id="rulesCard">
+        <h2>💰 Tu ganancia y tus reglas</h2>
+        <p class="muted small" style="margin:0 0 4px">El libro usa costo × 2. Si en tu zona se cobra más o menos, cámbialo acá.</p>
+        <div class="grid2">
+          <div><label class="f" for="r-mult">Multiplicar el costo por</label><div class="pref"><span>×</span><input class="in" id="r-mult" inputmode="decimal" autocomplete="off"></div></div>
+          <div><label class="f" for="r-gan">Ganancia sobre el costo (%)</label><input class="in" id="r-gan" inputmode="decimal" autocomplete="off"></div>
+        </div>
+        <div class="rule-help" id="r-help"></div>
+        <div class="grid2">
+          <div><label class="f" for="r-demasia">Demasía (%)</label><input class="in" id="r-demasia" inputmode="decimal" autocomplete="off"></div>
+          <div><label class="f" for="r-anticipo">Anticipo (%)</label><input class="in" id="r-anticipo" inputmode="decimal" autocomplete="off"></div>
+        </div>
+        <p class="muted small" style="margin:6px 0 0">Demasía: material extra por pruebas, errores y cortes. Anticipo: lo que pides para confirmar el pedido.</p>
+        <label class="f" for="r-redondeo">Redondear el precio hacia arriba</label>
+        <select class="in" id="r-redondeo">
+          <option value="auto">A un número fácil (automático)</option>
+          <option value="0">Sin redondear (con centavos)</option>
+          <option value="1">Al número entero</option>
+          <option value="5">De 5 en 5</option>
+          <option value="10">De 10 en 10</option>
+          <option value="50">De 50 en 50</option>
+          <option value="100">De 100 en 100</option>
+          <option value="500">De 500 en 500</option>
+          <option value="1000">De 1.000 en 1.000</option>
+        </select>
+        <label class="f" for="r-escalones">Cantidades de los escalones de precio</label>
+        <input class="in" id="r-escalones" autocomplete="off" placeholder="10, 20, 30, 40, 50">
+        <label class="f" for="r-chips">Botones de cantidad rápida</label>
+        <input class="in" id="r-chips" autocomplete="off" placeholder="10, 15, 20, 25, 30, 40, 50">
+        <label class="f" for="r-kit">Descuentos para kits (%)</label>
+        <input class="in" id="r-kit" autocomplete="off" placeholder="5, 7, 10">
+        <p class="muted small" style="margin:6px 0 0">Escribe los números separados por comas.</p>
+        <div class="btns"><button class="btn ghost sm" id="r-reset" style="width:100%">↺ Volver a la fórmula del libro</button></div>
+      </div>
+      <div class="card">
+        <h2>📄 Papel (costo por hoja A4)</h2>
+        <p class="muted small" style="margin:0 0 10px">Precio del paquete ÷ cantidad de hojas. Puedes cambiar el nombre, agregar o quitar papeles.</p>
+        <div id="papers"></div>
+        <button class="btn ghost sm" id="addPaper" style="width:100%">＋ Agregar papel</button>
+      </div>
+      <div class="card">
+        <h2>🖨️ Tinta e imán (por hoja A4)</h2>
+        <div id="sheetExtras"></div>
+      </div>
+      <div class="card">
+        <h2>🧷 Otros insumos (por unidad)</h2>
+        <p class="muted small" style="margin:0 0 10px">Precio del paquete ÷ cantidad de unidades.</p>
+        <div id="supplies"></div>
+        <button class="btn ghost sm" id="addSupply" style="width:100%">＋ Agregar insumo</button>
+      </div>
+      <div class="card">
+        <h2>🛟 Copia de seguridad</h2>
+        <p class="muted small" style="margin:0">Todo se guarda solo en este teléfono. Si cambias de celular o borras los datos del navegador, se pierde: descarga una copia de vez en cuando.</p>
+        <div class="btns two">
+          <button class="btn ghost" id="exportData">⬇️ Descargar</button>
+          <button class="btn ghost" id="importData">⬆️ Cargar</button>
+        </div>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+      <div class="card" id="installCard">
+        <h2>📲 Tenla en tu celular</h2>
+        <div id="installBody"></div>
+      </div>
+      <p class="foot">Cotizador · Bonus de La Biblia de la Personalización</p>
+    </section>
+  </main>
+</div>
+
+<nav class="tabs"><div class="wrap">
+  <button data-tab="cotizar" class="on"><span class="ic">🧮</span>Cotizar</button>
+  <button data-tab="historial"><span class="ic">🗂️</span>Historial</button>
+  <button data-tab="productos"><span class="ic">🎀</span>Productos</button>
+  <button data-tab="costos"><span class="ic">⚙️</span>Mis costos</button>
+</div></nav>
+
+<div class="sheet-bg" id="sheetBg"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* ================= DATOS POR DEFECTO ================= */
+const KEY = 'cotizador.v1';
+
+const DEFAULT_COSTOS = {
+  pais: '', moneda: '$', formato: 'coma', hora: 6, desgaste: 0.05, diseno: 45,
+  tinta: 0.30, iman: 0.60,
+  mult: 2, demasia: 10, anticipo: 50, redondeo: 'auto',
+  escalones: [10,20,30,40,50], chips: [10,15,20,25,30,40,50], kitOpts: [5,7,10],
+  setup: false,
+  papeles: [
+    {id:'foto200', nombre:'Fotográfico 150–200 g', costo:0.40},
+    {id:'foto250', nombre:'Fotográfico 220–250 g', costo:0.50},
+    {id:'adhesivo', nombre:'Adhesivo', costo:0.45},
+    {id:'mate120', nombre:'Mate 110–120 g', costo:0.15},
+    {id:'mate200', nombre:'Mate 200 g', costo:0.35},
+    {id:'brillante', nombre:'Brillante', costo:0.40},
+    {id:'comun', nombre:'Común (75–80 g)', costo:0.03}
+  ],
+  insumos: [
+    {id:'celofan', nombre:'Bolsita de celofán', costo:0.05},
+    {id:'marcador', nombre:'Marcador para pizarra', costo:0.50}
+  ]
+};
+
+// modo de rendimiento: porA4 = unidades que salen de una hoja A4 del papel principal
+const DEFAULT_PRODUCTOS = [
+  {id:'p1', nombre:'Invitación imantada 10 × 14', porA4:4, papel:'foto200', tinta:true, iman:true, extras:[], min:1.5},
+  {id:'p2', nombre:'Topper de bolsita 10 × 12', porA4:4, papel:'foto250', tinta:true, iman:false, extras:[{ref:'celofan', cant:1}], min:1.5},
+  {id:'p3', nombre:'Etiquetas redondas 5 cm', porA4:15, papel:'adhesivo', tinta:true, iman:false, extras:[], min:0.3},
+  {id:'p4', nombre:'Tarjeta de agradecimiento 8,5 × 5,5', porA4:10, papel:'foto250', tinta:true, iman:false, extras:[], min:0.3},
+  {id:'p5', nombre:'Imán souvenir 6 × 9', porA4:9, papel:'foto200', tinta:true, iman:true, extras:[], min:0.8},
+  {id:'p6', nombre:'Pizarrita 10 × 14', porA4:4, papel:'brillante', tinta:true, iman:true, extras:[{ref:'marcador', cant:1}], min:2},
+  {id:'p7', nombre:'Anotador imantado 6 × 9 + taco', porA4:9, papel:'foto200', tinta:true, iman:true, extras:[{ref:'comun', cant:3, imprime:false}], min:3, nota:'El taco: unas 3 hojas comunes A4 cortadas por anotador.'},
+  {id:'p8', nombre:'Bolsita golosinera 8 × 13 × 4', porA4:1, papel:'mate120', tinta:true, iman:false, extras:[], min:3},
+  {id:'p9', nombre:'Etiquetas para golosinas', porA4:12, papel:'adhesivo', tinta:true, iman:false, extras:[], min:0.5, nota:'Cambia las unidades por A4 según la medida de tu etiqueta.'},
+  {id:'p10', nombre:'Cuadernillo para colorear A5 (12 páginas)', porA4:1, papel:'mate200', tinta:true, iman:false, extras:[{ref:'comun', cant:2, imprime:true}], min:5, nota:'1 hoja = 4 páginas: tapa en mate 200 g + 2 hojas comunes impresas.'},
+  {id:'p11', nombre:'Topper de pastel', porA4:2, papel:'foto250', tinta:true, iman:false, extras:[], min:5}
+];
+
+// país → símbolo de moneda y forma de escribir los números
+const PAISES = [
+  ['mx','México','$','punto'], ['co','Colombia','$','coma'], ['cl','Chile','$','coma'], ['pe','Perú','S/','punto'],
+  ['ec','Ecuador','$','coma'], ['do','República Dominicana','RD$','punto'], ['cr','Costa Rica','₡','coma'],
+  ['gt','Guatemala','Q','punto'], ['pa','Panamá','B/.','punto'], ['sv','El Salvador','$','punto'],
+  ['hn','Honduras','L','punto'], ['ni','Nicaragua','C$','punto'], ['bo','Bolivia','Bs','coma'],
+  ['py','Paraguay','₲','coma'], ['uy','Uruguay','$','coma'], ['ar','Argentina','$','coma'],
+  ['ve','Venezuela','Bs','coma'], ['es','España','€','coma'], ['us','Estados Unidos','US$','punto']
+];
+const BOOK_RULES = {mult:2, demasia:10, anticipo:50, redondeo:'auto', escalones:[10,20,30,40,50], chips:[10,15,20,25,30,40,50], kitOpts:[5,7,10]};
+const ESTADOS = {presupuestado:'Presupuestado', senado:'Señado', entregado:'Entregado'};
+const clone = o => JSON.parse(JSON.stringify(o));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+
+/* ================= ESTADO + GUARDADO ================= */
+let S;
+function freshDraft(){
+  return {lineas:[{prod:'p1', cant:20}], diseno:null, cliente:'', tel:'', tema:'', entrega:'', kit:0, tierProd:null};
+}
+function load(){
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
+  S = {
+    costos: Object.assign(clone(DEFAULT_COSTOS), d && d.costos || {}),
+    productos: d && Array.isArray(d.productos) ? d.productos : clone(DEFAULT_PRODUCTOS),
+    historial: d && Array.isArray(d.historial) ? d.historial : [],
+    borrador: d && d.borrador ? Object.assign(freshDraft(), d.borrador) : freshDraft()
+  };
+  if(!Array.isArray(S.costos.papeles)) S.costos.papeles = clone(DEFAULT_COSTOS.papeles);
+  if(!Array.isArray(S.costos.insumos)) S.costos.insumos = clone(DEFAULT_COSTOS.insumos);
+  ['escalones','chips','kitOpts'].forEach(k=>{ if(!Array.isArray(S.costos[k]) || !S.costos[k].length) S.costos[k] = clone(BOOK_RULES[k]); });
+  if(!S.costos.papeles.length) S.costos.papeles = clone(DEFAULT_COSTOS.papeles);
+  // si hay datos guardados de antes, no mostrar la bienvenida
+  if(d && d.costos && d.costos.setup === undefined && d.historial && d.historial.length) S.costos.setup = true;
+}
+let saveT;
+function save(){
+  clearTimeout(saveT);
+  saveT = setTimeout(()=>{ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast('No se pudo guardar en este navegador'); } }, 150);
+}
+
+/* ================= NÚMEROS ================= */
+function parseNum(v){
+  if(typeof v === 'number') return v;
+  let s = String(v||'').trim().replace(/\s/g,'').replace(/[^\d.,-]/g,'');
+  if(!s) return NaN;
+  const hasC = s.includes(','), hasD = s.includes('.');
+  if(hasC && hasD){
+    if(s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g,'').replace(',', '.');
+    else s = s.replace(/,/g,'');
+  } else if(hasC){
+    if(S.costos.formato==='punto' && /^\d{1,3}(,\d{3})+$/.test(s)) s = s.replace(/,/g,'');
+    else s = s.replace(',', '.');
+  } else if(hasD){
+    if(S.costos.formato==='coma' && /^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g,'');
+  }
+  return parseFloat(s);
+}
+const num = (v, def=0) => { const n = parseNum(v); return isFinite(n) ? n : def; };
+const r2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+function locale(){ return S.costos.formato==='punto' ? 'en-US' : 'es-AR'; }
+function fmtN(n, dec=2){ return new Intl.NumberFormat(locale(), {minimumFractionDigits:dec, maximumFractionDigits:dec}).format(n); }
+function fmtIn(n){ // para mostrar dentro de un input
+  if(!isFinite(n)) return '';
+  return new Intl.NumberFormat(locale(), {minimumFractionDigits:0, maximumFractionDigits:4, useGrouping:false}).format(n);
+}
+function cur(){ return (S.costos.moneda||'$').trim(); }
+function money(n){ return cur() + ' ' + fmtN(n, 2); }
+function price(n){ // precios redondos: sin decimales si es entero
+  const whole = Math.abs(n - Math.round(n)) < 0.005;
+  return cur() + ' ' + fmtN(n, whole ? 0 : 2);
+}
+function easyRound(x){ // redondeo hacia arriba a un número fácil
+  if(!(x > 0)) return 0;
+  let step;
+  if(x < 100) step = 1;
+  else { const digits = Math.floor(Math.log10(x)) + 1; step = 5 * Math.pow(10, digits - 3); }
+  return r2(Math.ceil(x / step - 1e-9) * step);
+}
+function roundPrice(x){ // según la regla elegida en "Mis costos"
+  if(!(x > 0)) return 0;
+  const m = S.costos.redondeo;
+  if(m === 'auto' || m == null) return easyRound(x);
+  const step = num(m, 0);
+  if(!(step > 0)) return r2(Math.ceil(x * 100 - 1e-9) / 100);
+  return r2(Math.ceil(x / step - 1e-9) * step);
+}
+const mult = () => { const m = num(S.costos.mult, 2); return m > 0 ? m : 2; };
+const pctDemasia = () => Math.max(0, num(S.costos.demasia, 10));
+const pctAnticipo = () => Math.min(100, Math.max(0, num(S.costos.anticipo, 50)));
+const anticipo = t => r2(t * pctAnticipo() / 100);
+function parseList(v){ return String(v||'').split(/[;,\s]+/).map(x=>Math.round(num(x, NaN))).filter(n=>n>0).filter((n,i,a)=>a.indexOf(n)===i).sort((a,b)=>a-b); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ================= CÁLCULO (fórmula del libro, Vol 5) ================= */
+function paper(id){ return S.costos.papeles.find(p=>p.id===id); }
+function supply(id){ return S.costos.insumos.find(p=>p.id===id); }
+function itemRef(id){ const p = paper(id); if(p) return {tipo:'papel', ...p}; const s = supply(id); if(s) return {tipo:'insumo', ...s}; return null; }
+function product(id){ return S.productos.find(p=>p.id===id); }
+
+function sheetCost(p){
+  const pp = paper(p.papel);
+  return (pp ? num(pp.costo) : 0) + (p.tinta ? num(S.costos.tinta) : 0) + (p.iman ? num(S.costos.iman) : 0);
+}
+// costo de una línea SIN tiempo de diseño
+function lineCalc(p, cant){
+  const c = S.costos;
+  const porA4 = Math.max(num(p.porA4,1), 0.0001);
+  const hojas = cant > 0 ? Math.ceil(cant / porA4 - 1e-9) : 0;
+  let materiales = hojas * sheetCost(p);
+  let hojasImpresas = hojas, hojasTotales = hojas;
+  const detalle = [];
+  (p.extras||[]).forEach(e=>{
+    const it = itemRef(e.ref); if(!it) return;
+    const q = cant * num(e.cant,0);
+    if(it.tipo==='papel'){
+      const h = Math.ceil(q - 1e-9);
+      let costo = h * num(it.costo);
+      if(e.imprime){ costo += h * num(c.tinta); hojasImpresas += h; }
+      hojasTotales += h;
+      materiales += costo;
+      detalle.push({nombre: it.nombre + (e.imprime?' (impresa)':''), q:h, unidad:'hojas', costo});
+    } else {
+      const costo = q * num(it.costo);
+      materiales += costo;
+      detalle.push({nombre: it.nombre, q, unidad:'u.', costo});
+    }
+  });
+  const minProd = cant * num(p.min,0);
+  return {p, cant, hojas, hojasTotales, hojasImpresas, costoHoja: sheetCost(p), materiales, detalle, minProd,
+          desgaste: hojasImpresas * num(c.desgaste)};
+}
+function quote(lineas, disenoMin){
+  const c = S.costos;
+  const calc = lineas.map(l=>({l, p:product(l.prod)})).filter(x=>x.p && x.l.cant>0).map(x=>lineCalc(x.p, x.l.cant));
+  const materiales = calc.reduce((a,b)=>a+b.materiales,0);
+  const demasia = materiales * pctDemasia() / 100;
+  const minProd = calc.reduce((a,b)=>a+b.minProd,0);
+  const minTot = (calc.length ? disenoMin : 0) + minProd;
+  const tiempo = minTot / 60 * num(c.hora);
+  const desgaste = calc.reduce((a,b)=>a+b.desgaste,0);
+  const hojas = calc.reduce((a,b)=>a+b.hojasTotales,0);
+  const costo = r2(materiales + demasia + tiempo + desgaste);
+  const precio = roundPrice(costo * mult());
+  const unidades = calc.reduce((a,b)=>a+b.cant,0);
+  return {calc, materiales, demasia, minProd, minDiseno: calc.length?disenoMin:0, minTot, tiempo, desgaste, hojas, costo, precioExacto: r2(costo*mult()), precio, unidades};
+}
+function draftDiseno(){ const b = S.borrador; return b.diseno==null || b.diseno==='' ? num(S.costos.diseno,45) : num(b.diseno,0); }
+function finalPrice(q){
+  const d = S.borrador.kit || 0;
+  if(q.calc.length < 2 || !d) return {total:q.precio, desc:0, pct:0};
+  const total = roundPrice(q.precio * (1 - d/100));
+  return {total, desc: r2(q.precio - total), pct:d};
+}
+
+/* ================= UI: COTIZAR ================= */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+
+function productOptions(sel){
+  return S.productos.map(p=>`<option value="${esc(p.id)}"${p.id===sel?' selected':''}>${esc(p.nombre)}</option>`).join('');
+}
+function renderLines(){
+  const b = S.borrador;
+  $('#lines').innerHTML = b.lineas.map((l,i)=>{
+    const p = product(l.prod);
+    const meta = p ? `${fmtIn(num(p.porA4))} por hoja A4 · ${esc((paper(p.papel)||{}).nombre||'—')}${p.iman?' + imán':''}` : 'Elige un producto';
+    return `<div class="line" data-i="${i}">
+      <div class="top-row">
+        <select class="in" data-k="prod" aria-label="Producto">${productOptions(l.prod)}</select>
+        ${b.lineas.length>1?`<button class="iconbtn" data-act="del" aria-label="Quitar producto">✕</button>`:''}
+      </div>
+      <div class="qty">
+        <div class="stepper">
+          <button data-act="minus" aria-label="Restar">−</button>
+          <input data-k="cant" inputmode="numeric" value="${l.cant||''}" aria-label="Cantidad">
+          <button data-act="plus" aria-label="Sumar">+</button>
+        </div>
+        <div class="muted small" style="flex:1">unidades</div>
+      </div>
+      <div class="chips">${S.costos.chips.map(n=>`<button class="chip${l.cant==n?' on':''}" data-act="set" data-n="${n}">${n}</button>`).join('')}</div>
+      <div class="meta" data-meta>${meta}</div>
+    </div>`;
+  }).join('');
+}
+function demoValues(){ // costos que siguen con el valor de ejemplo del libro
+  const c = S.costos, D = DEFAULT_COSTOS, out = [];
+  if(num(c.hora)===D.hora) out.push('tu hora');
+  if(num(c.tinta)===D.tinta) out.push('tinta');
+  if(num(c.iman)===D.iman) out.push('imán');
+  if(num(c.desgaste)===D.desgaste && c.pais && !['ec','pa','sv','us','es'].includes(c.pais)) out.push('desgaste');
+  const pp = c.papeles.filter(p=>{ const d = D.papeles.find(x=>x.id===p.id); return d && num(p.costo)===d.costo; }).length;
+  if(pp) out.push(pp===1?'1 papel':pp+' papeles');
+  return out;
+}
+function renderDemoWarn(){
+  const el = $('#demoWarn'); if(!el) return;
+  const l = demoValues();
+  if(!l.length){ el.style.display='none'; return; }
+  el.style.display = '';
+  el.innerHTML = `⚠️ <span>Todavía usas <b>valores de ejemplo</b> en: ${esc(l.join(', '))}. Toca acá para cargar los tuyos y que el precio sea real.</span>`;
+}
+function renderResult(){
+  renderDemoWarn();
+  const q = quote(S.borrador.lineas, draftDiseno());
+  const f = finalPrice(q);
+  const kit = q.calc.length > 1;
+  const card = $('#resultCard');
+  if(!q.calc.length){
+    card.innerHTML = `<div class="lbl">Precio sugerido</div><div class="big">—</div><div class="sub">Escribe una cantidad para calcular.</div>`;
+  } else {
+    const unit = q.calc.length===1 ? f.total / q.calc[0].cant : null;
+    card.innerHTML = `
+      <div class="lbl">Precio sugerido${kit?' del kit':''}</div>
+      <div class="big">${price(f.total)}${f.desc?`<span class="strike">${price(q.precio)}</span>`:''}</div>
+      <div class="sub">${unit!=null?`${price(r2(unit))} por unidad · `:''}${q.unidades} unidades · ${q.hojas} ${q.hojas===1?'hoja':'hojas'} A4</div>
+      <div class="pills">
+        <div class="pill amber">Anticipo ${fmtIn(pctAnticipo())} %<b>${price(anticipo(f.total))}</b></div>
+        <div class="pill">Tu costo<b>${money(q.costo)}</b></div>
+        <div class="pill">Ganancia<b>${money(r2(f.total - q.costo))}</b></div>
+        <div class="pill">Tiempo total<b>${fmtMin(q.minTot)}</b></div>
+      </div>
+      <div class="sub" style="margin-top:10px;font-size:13px;opacity:.85">Tu costo ya incluye tu hora (${money(r2(q.tiempo))}). La ganancia es lo que queda por encima.</div><div>
+      </div>`;
+  }
+  // kit
+  $('#kitCard').style.display = kit ? '' : 'none';
+  $('#kitChips').innerHTML = [0, ...S.costos.kitOpts].map(d=>`<button class="chip${(S.borrador.kit||0)===d?' on':''}" data-kit="${d}">${d?d+' %':'Sin descuento'}</button>`).join('')
+    + (f.desc?`<div class="muted small" style="width:100%;margin-top:6px">Descuento: − ${price(f.desc)} (el total se redondea hacia arriba).</div>`:'');
+  renderBreakdown(q, f);
+  renderTiers();
+  $('#msgPreview').textContent = buildMessage(q, f);
+  // metas por línea (hojas)
+  $$('#lines .line').forEach(el=>{
+    const l = S.borrador.lineas[+el.dataset.i]; const p = product(l.prod); if(!p) return;
+    const c = lineCalc(p, l.cant||0);
+    el.querySelector('[data-meta]').innerHTML = `${fmtIn(num(p.porA4))} por hoja A4 · ${esc((paper(p.papel)||{}).nombre||'—')}${p.iman?' + imán':''}${l.cant>0?` → <b>${c.hojas} ${c.hojas===1?'hoja':'hojas'}</b>`:''}${p.nota?`<br>${esc(p.nota)}`:''}`;
+  });
+}
+function fmtMin(m){
+  m = Math.round(m);
+  if(m < 60) return m + ' min';
+  const h = Math.floor(m/60), r = m%60;
+  return h + ' h' + (r?' '+r+' min':'');
+}
+function renderBreakdown(q, f){
+  if(!q.calc.length){ $('#breakdown').innerHTML = '<p class="muted">Aquí verás el desglose del cálculo.</p>'; return; }
+  const c = S.costos;
+  let rows = '';
+  q.calc.forEach(l=>{
+    rows += `<tr><td>${esc(l.p.nombre)}<span class="d">${l.cant} u. ÷ ${fmtIn(num(l.p.porA4))} por A4 = ${l.hojas} ${l.hojas===1?'hoja':'hojas'} × ${money(l.costoHoja)}</span></td><td>${money(l.hojas*l.costoHoja)}</td></tr>`;
+    l.detalle.forEach(d=>{ rows += `<tr><td><span class="d">+ ${esc(d.nombre)}: ${fmtIn(r2(d.q))} ${d.unidad}</span></td><td><span class="d">${money(d.costo)}</span></td></tr>`; });
+  });
+  $('#breakdown').innerHTML = `<table class="t">
+    <tr><th>Concepto</th><th>Monto</th></tr>
+    ${rows}
+    <tr><td><b>Materiales</b></td><td><b>${money(q.materiales)}</b></td></tr>
+    <tr><td>Demasía ${fmtIn(pctDemasia())} %<span class="d">Por pruebas, errores y cortes</span></td><td>${money(q.demasia)}</td></tr>
+    <tr><td>Tiempo<span class="d">${fmtIn(q.minDiseno)} min de diseño + ${fmtIn(r2(q.minProd))} min de producción = ${fmtIn(r2(q.minTot/60))} h × ${money(num(c.hora))}</span></td><td>${money(q.tiempo)}</td></tr>
+    <tr><td>Desgaste<span class="d">${q.calc.reduce((a,b)=>a+b.hojasImpresas,0)} hojas impresas × ${money(num(c.desgaste))}</span></td><td>${money(q.desgaste)}</td></tr>
+    <tr class="hl"><td><b>Costo total</b></td><td><b>${money(q.costo)}</b></td></tr>
+    <tr><td>× ${fmtIn(mult())}<span class="d">${money(q.precioExacto)}${q.precio!==q.precioExacto?', redondeado hacia arriba':''}</span></td><td><b>${price(q.precio)}</b></td></tr>
+    ${f.desc?`<tr><td>Descuento kit ${f.pct} %</td><td>− ${price(f.desc)}</td></tr>`:''}
+    <tr class="total"><td>Precio sugerido</td><td>${price(f.total)}</td></tr>
+  </table>
+  <p class="muted small" style="margin:8px 0 0">${isBookRule()?'Fórmula del libro':'Tu fórmula'}: (materiales + ${fmtIn(pctDemasia())} % + tiempo + desgaste) × ${fmtIn(mult())}.</p>`;
+}
+function tierProductId(){
+  const b = S.borrador;
+  if(b.tierProd && product(b.tierProd)) return b.tierProd;
+  return (b.lineas[0] && product(b.lineas[0].prod)) ? b.lineas[0].prod : (S.productos[0]||{}).id;
+}
+function tierData(pid){
+  return S.costos.escalones.map(n=>{ const q = quote([{prod:pid, cant:n}], num(S.costos.diseno,45)); return {n, total:q.precio, unit:r2(q.precio/n), hojas:q.hojas}; });
+}
+function renderTiers(){
+  const pid = tierProductId();
+  $('#tierProduct').innerHTML = productOptions(pid);
+  if(!pid){ $('#tiers').innerHTML=''; return; }
+  const rows = tierData(pid).map(t=>`<tr><td><b>${t.n}</b> u.<span class="d">${t.hojas} hojas</span></td><td>${price(t.total)}</td><td>${price(t.unit)}</td></tr>`).join('');
+  $('#tiers').innerHTML = `<table class="t"><tr><th>Cantidad</th><th>Total</th><th>Por unidad</th></tr>${rows}</table>
+    <p class="muted small" style="margin:8px 0 0">Incluye ${fmtIn(num(S.costos.diseno,45))} min de diseño en cada escalón.</p>`;
+}
+function fmtDate(iso){ if(!iso) return ''; const [y,m,d] = iso.split('-'); return `${d}/${m}/${y}`; }
+function buildMessage(q, f){
+  const b = S.borrador;
+  if(!q.calc.length) return 'Agrega productos para armar el presupuesto.';
+  const L = [];
+  L.push(`¡Hola${b.cliente?', '+b.cliente.trim():''}! 😊 Te paso el presupuesto de tu pedido:`);
+  if(b.tema) L.push(`✨ ${b.tema.trim()}`);
+  L.push('');
+  q.calc.forEach(l=>L.push(`• ${l.cant} × ${l.p.nombre}`));
+  L.push('');
+  if(f.desc){
+    L.push(`Subtotal: ${price(q.precio)}`);
+    L.push(`Descuento por kit (${f.pct} %): − ${price(f.desc)}`);
+  }
+  L.push(`*Total: ${price(f.total)}*`);
+  if(q.calc.length===1) L.push(`(${price(r2(f.total/q.calc[0].cant))} cada uno)`);
+  if(pctAnticipo() > 0 && pctAnticipo() < 100){
+    L.push(`Anticipo para confirmar (${fmtIn(pctAnticipo())} %): ${price(anticipo(f.total))}`);
+    L.push(`Saldo al entregar: ${price(r2(f.total - anticipo(f.total)))}`);
+  } else if(pctAnticipo() >= 100) L.push('Pago total al confirmar el pedido.');
+  if(b.entrega) L.push(`📅 Entrega: ${fmtDate(b.entrega)}`);
+  L.push('');
+  L.push('¿Lo confirmamos? 🎉');
+  return L.join('\n');
+}
+function currentMessage(){ const q = quote(S.borrador.lineas, draftDiseno()); return buildMessage(q, finalPrice(q)); }
+
+function bindCotizar(){
+  const lines = $('#lines');
+  lines.addEventListener('input', e=>{
+    const el = e.target.closest('[data-k]'); if(!el) return;
+    const i = +e.target.closest('.line').dataset.i;
+    if(el.dataset.k==='cant'){ S.borrador.lineas[i].cant = Math.max(0, Math.floor(num(el.value,0))); syncChips(i); }
+    save(); renderResult();
+  });
+  lines.addEventListener('change', e=>{
+    const el = e.target.closest('[data-k="prod"]'); if(!el) return;
+    const i = +e.target.closest('.line').dataset.i;
+    S.borrador.lineas[i].prod = el.value; if(i===0) S.borrador.tierProd = null;
+    save(); renderLines(); renderResult();
+  });
+  lines.addEventListener('click', e=>{
+    const btn = e.target.closest('[data-act]'); if(!btn) return;
+    const i = +btn.closest('.line').dataset.i; const l = S.borrador.lineas[i];
+    const a = btn.dataset.act;
+    if(a==='del'){ S.borrador.lineas.splice(i,1); save(); renderLines(); renderResult(); return; }
+    if(a==='plus') l.cant = (l.cant||0) + 1;
+    if(a==='minus') l.cant = Math.max(0,(l.cant||0) - 1);
+    if(a==='set') l.cant = +btn.dataset.n;
+    btn.closest('.line').querySelector('[data-k="cant"]').value = l.cant || '';
+    syncChips(i); save(); renderResult();
+  });
+  $('#addLine').addEventListener('click', ()=>{
+    const used = S.borrador.lineas.map(l=>l.prod);
+    const next = S.productos.find(p=>!used.includes(p.id)) || S.productos[0];
+    S.borrador.lineas.push({prod: next.id, cant: 20});
+    save(); renderLines(); renderResult();
+    const all = $$('#lines .line'); all[all.length-1].scrollIntoView({behavior:'smooth', block:'center'});
+  });
+  const fields = {'o-cliente':'cliente','o-tel':'tel','o-tema':'tema','o-entrega':'entrega','o-diseno':'diseno'};
+  Object.entries(fields).forEach(([id,k])=>{
+    $('#'+id).addEventListener('input', e=>{ S.borrador[k] = e.target.value; save(); renderResult(); });
+  });
+  $('#kitChips').addEventListener('click', e=>{ const b = e.target.closest('[data-kit]'); if(!b) return; S.borrador.kit = +b.dataset.kit; save(); renderResult(); });
+  $('#tierProduct').addEventListener('change', e=>{ S.borrador.tierProd = e.target.value; save(); renderTiers(); });
+  $('#copyTiers').addEventListener('click', ()=>{
+    const pid = tierProductId(); const p = product(pid); if(!p) return;
+    const txt = [`${p.nombre}`, ...tierData(pid).map(t=>`${t.n} unidades: ${price(t.total)} (${price(t.unit)} c/u)`)].join('\n');
+    copy(txt, 'Escalones copiados');
+  });
+  $('#copyMsg').addEventListener('click', ()=>copy(currentMessage(), 'Mensaje copiado'));
+  $('#shareMsg').addEventListener('click', async ()=>{
+    const t = currentMessage();
+    if(navigator.share){ try{ await navigator.share({text:t}); }catch(e){} } else copy(t, 'Mensaje copiado');
+  });
+  $('#sendWa').addEventListener('click', ()=>{
+    const tel = String(S.borrador.tel||'').replace(/\D/g,'');
+    const url = `https://wa.me/${tel}?text=${encodeURIComponent(currentMessage())}`;
+    window.open(url, '_blank');
+  });
+  $('#saveOrder').addEventListener('click', ()=>{
+    const q = quote(S.borrador.lineas, draftDiseno()); if(!q.calc.length){ toast('Agrega al menos un producto'); return; }
+    const f = finalPrice(q); const b = S.borrador;
+    S.historial.unshift({id:uid(), fecha:new Date().toISOString(), cliente:b.cliente.trim(), tel:b.tel, tema:b.tema, entrega:b.entrega,
+      lineas:q.calc.map(l=>({nombre:l.p.nombre, cant:l.cant})), costo:q.costo, subtotal:q.precio, desc:f.desc, pct:f.pct, total:f.total,
+      anticipo:anticipo(f.total), estado:'presupuestado', mensaje: buildMessage(q,f)});
+    save(); toast('Pedido guardado en el historial ✔');
+  });
+  $('#newOrder').addEventListener('click', ()=>{
+    S.borrador = freshDraft(); save(); fillOrderFields(); renderLines(); renderResult(); window.scrollTo({top:0, behavior:'smooth'});
+  });
+}
+function syncChips(i){
+  const el = $$('#lines .line')[i]; if(!el) return;
+  el.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', +c.dataset.n === S.borrador.lineas[i].cant));
+}
+function fillOrderFields(){
+  const b = S.borrador;
+  $('#o-cliente').value = b.cliente||''; $('#o-tel').value = b.tel||''; $('#o-tema').value = b.tema||''; $('#o-entrega').value = b.entrega||'';
+  $('#o-diseno').value = b.diseno==null||b.diseno==='' ? fmtIn(num(S.costos.diseno,45)) : b.diseno;
+}
+
+/* ================= UI: HISTORIAL ================= */
+let histFilter = 'todos';
+function renderHistorial(){
+  const now = new Date(); const ym = now.getFullYear()+'-'+now.getMonth();
+  const mes = S.historial.filter(o=>{ const d = new Date(o.fecha); return d.getFullYear()+'-'+d.getMonth()===ym; });
+  const sum = arr => arr.reduce((a,o)=>a+num(o.total),0);
+  const conf = mes.filter(o=>o.estado!=='presupuestado');
+  const nombreMes = now.toLocaleDateString('es', {month:'long'});
+  $('#monthStats').innerHTML = `
+    <div class="stat"><span>Total del mes (${esc(nombreMes)})</span><b>${price(sum(mes))}</b><span>${mes.length} ${mes.length===1?'presupuesto':'presupuestos'}</span></div>
+    <div class="stat light"><span>Señados o entregados</span><b>${price(sum(conf))}</b><span>${conf.length} ${conf.length===1?'pedido':'pedidos'}</span></div>`;
+  $('#histFilter').innerHTML = [['todos','Todos'], ...Object.entries(ESTADOS)].map(([k,v])=>`<button class="chip${histFilter===k?' on':''}" data-f="${k}">${v}</button>`).join('');
+  const list = S.historial.filter(o=>histFilter==='todos'||o.estado===histFilter);
+  if(!list.length){
+    $('#histList').innerHTML = `<div class="empty"><div class="e">🗒️</div>${S.historial.length?'No hay pedidos con este estado.':'Todavía no has guardado pedidos.<br>Cotiza uno y toca “Guardar en historial”.'}</div>`;
+    return;
+  }
+  $('#histList').innerHTML = list.map(o=>`
+    <div class="order" data-id="${esc(o.id)}">
+      <div class="hd">
+        <div><div style="font-weight:700">${esc(o.cliente||'Sin nombre')}</div>
+          <div class="muted small">${new Date(o.fecha).toLocaleDateString('es')}${o.entrega?` · entrega ${fmtDate(o.entrega)}`:''}</div></div>
+        <div class="amt">${price(num(o.total))}</div>
+      </div>
+      <div class="small" style="margin:6px 0">${o.lineas.map(l=>`${l.cant} × ${esc(l.nombre)}`).join('<br>')}</div>
+      <div class="muted small">Anticipo: ${price(num(o.anticipo))}${o.desc?` · desc. kit ${o.pct} %`:''} · <span class="badge ${esc(o.estado)}">${ESTADOS[o.estado]||''}</span></div>
+      <select class="in" data-h="estado" aria-label="Estado" style="min-height:46px;font-size:15px;margin-top:10px">${Object.entries(ESTADOS).map(([k,v])=>`<option value="${k}"${o.estado===k?' selected':''}>Estado: ${v}</option>`).join('')}</select>
+      <div class="row" style="margin-top:8px;align-items:center">
+        <button class="btn wa sm" data-h="wa">Enviar por WhatsApp</button>
+        <button class="iconbtn" data-h="del" aria-label="Borrar pedido" style="height:44px;flex:none">🗑️</button>
+      </div>
+    </div>`).join('');
+}
+function bindHistorial(){
+  $('#histFilter').addEventListener('click', e=>{ const b = e.target.closest('[data-f]'); if(!b) return; histFilter = b.dataset.f; renderHistorial(); });
+  $('#histList').addEventListener('change', e=>{
+    if(e.target.dataset.h!=='estado') return;
+    const o = S.historial.find(x=>x.id===e.target.closest('.order').dataset.id); o.estado = e.target.value; save(); renderHistorial();
+  });
+  $('#histList').addEventListener('click', e=>{
+    const b = e.target.closest('[data-h]'); if(!b || b.tagName==='SELECT') return;
+    const id = b.closest('.order').dataset.id; const o = S.historial.find(x=>x.id===id);
+    if(b.dataset.h==='del'){ if(confirm('¿Borrar este pedido del historial?')){ S.historial = S.historial.filter(x=>x.id!==id); save(); renderHistorial(); } }
+    if(b.dataset.h==='wa'){ const tel = String(o.tel||'').replace(/\D/g,''); window.open(`https://wa.me/${tel}?text=${encodeURIComponent(o.mensaje||'')}`, '_blank'); }
+  });
+}
+
+/* ================= UI: PRODUCTOS ================= */
+function renderProductos(){
+  $('#prodList').innerHTML = S.productos.map(p=>{
+    const pp = paper(p.papel);
+    return `<div class="item" data-id="${esc(p.id)}" role="button" tabindex="0" style="cursor:pointer">
+      <div class="grow"><div class="t1">${esc(p.nombre)}</div>
+      <div class="t2">${fmtIn(num(p.porA4))} por A4 · ${esc(pp?pp.nombre:'—')}${p.iman?' + imán':''} · ${fmtIn(num(p.min))} min/u. · hoja ${money(sheetCost(p))}</div></div>
+      <span style="color:var(--amber2);font-size:22px">›</span></div>`;
+  }).join('');
+}
+function extraOptions(sel){
+  const ps = S.costos.papeles.map(p=>`<option value="${esc(p.id)}"${p.id===sel?' selected':''}>Hoja: ${esc(p.nombre)}</option>`).join('');
+  const is = S.costos.insumos.map(p=>`<option value="${esc(p.id)}"${p.id===sel?' selected':''}>${esc(p.nombre)}</option>`).join('');
+  return `<optgroup label="Insumos por unidad">${is}</optgroup><optgroup label="Hojas extra por unidad">${ps}</optgroup>`;
+}
+function openProduct(id){
+  const isNew = !id;
+  const p = isNew ? {id:'u'+uid(), nombre:'', porA4:4, papel:S.costos.papeles[0].id, tinta:true, iman:false, extras:[], min:1} : clone(product(id));
+  const draw = ()=>{
+    sheet(`<div class="grab"></div><h2>${isNew?'Nuevo producto':'Editar producto'}</h2>
+      <label class="f">Nombre</label><input class="in" data-p="nombre" value="${esc(p.nombre)}" placeholder="Ej.: Banderín 15 × 20">
+      <div class="grid2">
+        <div><label class="f">Unidades por hoja A4</label><input class="in" data-p="porA4" inputmode="decimal" value="${fmtIn(num(p.porA4))}"></div>
+        <div><label class="f">Minutos por unidad</label><input class="in" data-p="min" inputmode="decimal" value="${fmtIn(num(p.min))}"></div>
+      </div>
+      <p class="muted small" style="margin:6px 0 0">Minutos de producción: imprimir, cortar y armar una unidad.</p>
+      <label class="f">Papel</label><select class="in" data-p="papel">${S.costos.papeles.map(x=>`<option value="${esc(x.id)}"${x.id===p.papel?' selected':''}>${esc(x.nombre)}</option>`).join('')}</select>
+      <label class="chk"><input type="checkbox" data-p="tinta"${p.tinta?' checked':''}> Lleva impresión (tinta)</label>
+      <label class="chk" style="padding-top:0"><input type="checkbox" data-p="iman"${p.iman?' checked':''}> Lleva imán (hoja A4 de imán)</label>
+      <label class="f">Otros materiales por unidad</label>
+      <div id="extras">${(p.extras||[]).map((e,i)=>`<div class="extra-row" data-i="${i}">
+          <select class="in" data-e="ref">${extraOptions(e.ref)}</select>
+          <input class="in n" data-e="cant" inputmode="decimal" value="${fmtIn(num(e.cant))}" aria-label="Cantidad por unidad">
+          <button class="iconbtn" data-e="del" aria-label="Quitar">✕</button></div>
+          ${paper(e.ref)?`<label class="chk small" style="padding:0 0 8px" data-i="${i}"><input type="checkbox" data-e="imprime"${e.imprime?' checked':''}> Esta hoja también se imprime</label>`:''}`).join('')}</div>
+      <button class="btn ghost sm" data-x="addExtra" style="width:100%">＋ Agregar material</button>
+      <label class="f">Nota (opcional)</label><input class="in" data-p="nota" value="${esc(p.nota||'')}">
+      <div class="note" style="margin-top:12px">Costo por hoja A4 con estos datos: <b id="pSheet">${money(sheetCost(p))}</b></div>
+      <div class="btns two"><button class="btn ghost" data-x="cancel">Cancelar</button><button class="btn dark" data-x="save">Guardar</button></div>
+      ${isNew?'':`<div class="btns"><button class="btn danger" data-x="del">Borrar producto</button></div>`}`);
+  };
+  draw();
+  const el = $('#sheet');
+  el.oninput = el.onchange = e=>{
+    const t = e.target;
+    if(t.dataset.p){
+      const k = t.dataset.p;
+      if(t.type==='checkbox') p[k] = t.checked;
+      else if(k==='porA4'||k==='min') p[k] = num(t.value, 0);
+      else p[k] = t.value;
+      const ps = $('#pSheet'); if(ps) ps.textContent = money(sheetCost(p));
+    }
+    if(t.dataset.e){
+      const i = +t.closest('[data-i]').dataset.i;
+      if(t.dataset.e==='cant') p.extras[i].cant = num(t.value,0);
+      if(t.dataset.e==='imprime') p.extras[i].imprime = t.checked;
+      if(t.dataset.e==='ref' && e.type==='change'){ p.extras[i].ref = t.value; draw(); }
+    }
+  };
+  el.onclick = e=>{
+    const b = e.target.closest('[data-x],[data-e="del"]'); if(!b) return;
+    if(b.dataset.e==='del'){ p.extras.splice(+b.closest('[data-i]').dataset.i,1); draw(); return; }
+    const x = b.dataset.x;
+    if(x==='addExtra'){ p.extras = p.extras||[]; p.extras.push({ref:(S.costos.insumos[0]||S.costos.papeles[0]).id, cant:1}); draw(); }
+    if(x==='cancel') closeSheet();
+    if(x==='save'){
+      if(!p.nombre.trim()){ toast('Ponle un nombre al producto'); return; }
+      if(!(num(p.porA4) > 0)){ toast('Las unidades por hoja deben ser mayores que 0'); return; }
+      p.nombre = p.nombre.trim();
+      if(isNew) S.productos.push(p); else S.productos[S.productos.findIndex(z=>z.id===p.id)] = p;
+      save(); closeSheet(); renderAll(); toast('Producto guardado ✔');
+    }
+    if(x==='del'){
+      if(S.productos.length<=1){ toast('Debe quedar al menos un producto'); return; }
+      if(!confirm('¿Borrar este producto?')) return;
+      S.productos = S.productos.filter(z=>z.id!==p.id);
+      S.borrador.lineas.forEach(l=>{ if(l.prod===p.id) l.prod = S.productos[0].id; });
+      save(); closeSheet(); renderAll();
+    }
+  };
+}
+function bindProductos(){
+  const open = e=>{ const it = e.target.closest('.item'); if(it) openProduct(it.dataset.id); };
+  $('#prodList').addEventListener('click', open);
+  $('#prodList').addEventListener('keydown', e=>{ if(e.key==='Enter') open(e); });
+  $('#newProd').addEventListener('click', ()=>openProduct(null));
+  $('#resetProds').addEventListener('click', ()=>{
+    if(!confirm('Esto vuelve los 11 productos del libro a sus datos originales. Tus productos propios se mantienen. ¿Seguir?')) return;
+    const propios = S.productos.filter(p=>!DEFAULT_PRODUCTOS.some(d=>d.id===p.id));
+    S.productos = clone(DEFAULT_PRODUCTOS).concat(propios);
+    save(); renderAll(); toast('Productos restaurados');
+  });
+}
+
+/* ================= UI: COSTOS ================= */
+function costRow(label, sub, path, helper){
+  return `<div class="cost-row"><div class="name">${label}${sub?`<small>${sub}</small>`:''}</div>
+    <div class="val pref"><span class="cur"></span><input class="in" data-c="${path}" inputmode="decimal" value="${fmtIn(getPath(path))}" aria-label="Costo: ${label}"></div>
+    <button class="iconbtn" data-calc="${path}" data-help="${esc(helper)}" aria-label="Calcular">🧮</button></div>`;
+}
+function getPath(path){ const [a,i,k] = path.split('.'); return i==null ? num(S.costos[a]) : num(S.costos[a][+i][k]); }
+function setPath(path, v){ const [a,i,k] = path.split('.'); if(i==null) S.costos[a] = v; else S.costos[a][+i][k] = v; }
+function edRow(kind, i, p, help){ // fila con nombre editable + costo + calcular + quitar
+  return `<div class="cost-row ed"><div class="name"><input class="in" data-n="${kind}.${i}" value="${esc(p.nombre)}" aria-label="Nombre"></div>
+    <div class="val pref"><span class="cur"></span><input class="in" data-c="${kind}.${i}.costo" inputmode="decimal" value="${fmtIn(num(p.costo))}" aria-label="Costo: ${esc(p.nombre)}"></div>
+    <button class="iconbtn" data-calc="${kind}.${i}.costo" data-help="${help}" aria-label="Calcular">🧮</button>
+    <button class="iconbtn x" data-del="${kind}.${i}" aria-label="Quitar ${esc(p.nombre)}">✕</button></div>`;
+}
+function isBookRule(){ const c = S.costos; return num(c.mult)===2 && num(c.demasia)===10; }
+function renderRules(){
+  const c = S.costos;
+  $('#r-mult').value = fmtIn(mult()); $('#r-gan').value = fmtIn(r2((mult()-1)*100));
+  $('#r-demasia').value = fmtIn(pctDemasia()); $('#r-anticipo').value = fmtIn(pctAnticipo());
+  $('#r-redondeo').value = String(c.redondeo||'auto');
+  $('#r-escalones').value = c.escalones.join(', '); $('#r-chips').value = c.chips.join(', '); $('#r-kit').value = c.kitOpts.join(', ');
+  updateRuleHelp();
+}
+function updateRuleHelp(){
+  const m = mult(), ej = 10;
+  $('#r-help').innerHTML = m < 1
+    ? '⚠️ Con un multiplicador menor que 1 cobrarías menos de lo que te cuesta.'
+    : `Ejemplo: si un pedido te cuesta ${money(ej)}, cobras <b>${money(r2(ej*m))}</b> y te quedan <b>${money(r2(ej*m-ej))}</b> de ganancia, además de tu hora.`;
+}
+function renderCostos(){
+  const c = S.costos;
+  $('#c-pais').innerHTML = `<option value="">Elegir…</option>` + PAISES.map(([id,n,sym])=>`<option value="${id}"${c.pais===id?' selected':''}>${n} (${sym})</option>`).join('') + `<option value="otro"${c.pais==='otro'?' selected':''}>Otro país</option>`;
+  $('#c-moneda').value = c.moneda; $('#c-formato').value = c.formato;
+  $('#c-hora').value = fmtIn(num(c.hora)); $('#c-desgaste').value = fmtIn(num(c.desgaste)); $('#c-diseno').value = fmtIn(num(c.diseno));
+  renderRules();
+  $('#papers').innerHTML = c.papeles.map((p,i)=>edRow('papeles', i, p, 'paquete|hojas')).join('');
+  $('#sheetExtras').innerHTML =
+    costRow('Tinta', 'Por hoja impresa', 'tinta', 'tinta|hojas') +
+    costRow('Imán', 'Por hoja A4 de imán', 'iman', 'iman|hojas');
+  $('#supplies').innerHTML = c.insumos.length ? c.insumos.map((p,i)=>edRow('insumos', i, p, 'paquete|unidades')).join('') : '<p class="muted small">No tienes insumos cargados.</p>';
+  updateCur();
+  renderInstall();
+}
+function usedBy(id){ // productos que usan un papel o insumo
+  return S.productos.filter(p=>p.papel===id || (p.extras||[]).some(e=>e.ref===id)).map(p=>p.nombre);
+}
+function updateCur(){ $$('.cur').forEach(s=>s.textContent = cur()); }
+function bindCostos(){
+  $('#c-pais').addEventListener('change', e=>{
+    const v = e.target.value; S.costos.pais = v;
+    const p = PAISES.find(x=>x[0]===v);
+    if(p){ S.costos.moneda = p[2]; S.costos.formato = p[3]; toast(`Moneda: ${p[2]} ✔`); }
+    save(); renderAll();
+  });
+  $('#c-moneda').addEventListener('input', e=>{ S.costos.moneda = e.target.value; updateCur(); save(); });
+  $('#c-formato').addEventListener('change', e=>{ S.costos.formato = e.target.value; save(); renderAll(); });
+  // ganancia y reglas
+  $('#r-mult').addEventListener('input', e=>{ const v = num(e.target.value, NaN); if(v>0){ S.costos.mult = v; $('#r-gan').value = fmtIn(r2((v-1)*100)); save(); updateRuleHelp(); } });
+  $('#r-gan').addEventListener('input', e=>{ const v = num(e.target.value, NaN); if(isFinite(v) && v>-100){ S.costos.mult = r2(1 + v/100); $('#r-mult').value = fmtIn(S.costos.mult); save(); updateRuleHelp(); } });
+  $('#r-demasia').addEventListener('input', e=>{ S.costos.demasia = Math.max(0, num(e.target.value, 0)); save(); });
+  $('#r-anticipo').addEventListener('input', e=>{ S.costos.anticipo = Math.min(100, Math.max(0, num(e.target.value, 0))); save(); });
+  $('#r-redondeo').addEventListener('change', e=>{ S.costos.redondeo = e.target.value; save(); });
+  [['r-escalones','escalones'],['r-chips','chips'],['r-kit','kitOpts']].forEach(([id,k])=>{
+    $('#'+id).addEventListener('change', e=>{
+      let l = parseList(e.target.value);
+      if(k==='kitOpts') l = l.filter(n=>n<100);
+      if(!l.length){ toast('Escribe al menos un número'); e.target.value = S.costos[k].join(', '); return; }
+      S.costos[k] = l.slice(0, 10); e.target.value = S.costos[k].join(', '); save(); toast('Guardado ✔');
+    });
+  });
+  $('#r-reset').addEventListener('click', ()=>{
+    if(!confirm('Vuelve la ganancia a × 2, demasía 10 %, anticipo 50 % y los escalones del libro. Tus costos no cambian. ¿Seguir?')) return;
+    Object.assign(S.costos, clone(BOOK_RULES)); save(); renderRules(); toast('Fórmula del libro ✔');
+  });
+  [['c-hora','hora'],['c-desgaste','desgaste'],['c-diseno','diseno']].forEach(([id,k])=>{
+    $('#'+id).addEventListener('input', e=>{ S.costos[k] = num(e.target.value, 0); save(); });
+  });
+  const sc = $('#s-costos');
+  sc.addEventListener('input', e=>{
+    const t = e.target;
+    if(t.dataset.c){ setPath(t.dataset.c, num(t.value,0)); save(); }
+    if(t.dataset.n){ const [k,i] = t.dataset.n.split('.'); S.costos[k][+i].nombre = t.value; save(); }
+  });
+  sc.addEventListener('click', e=>{
+    const b = e.target.closest('[data-calc]'); if(b){ openHelper(b.dataset.calc, b.dataset.help); return; }
+    const d = e.target.closest('[data-del]'); if(!d) return;
+    const [k,i] = d.dataset.del.split('.'); const it = S.costos[k][+i];
+    if(k==='papeles' && S.costos.papeles.length<=1){ toast('Debe quedar al menos un papel'); return; }
+    const u = usedBy(it.id);
+    if(u.length){ toast(`Lo usa: ${u.slice(0,2).join(', ')}${u.length>2?' y otros':''}. Cámbialo primero en Mis productos.`); return; }
+    if(!confirm(`¿Quitar "${it.nombre}"?`)) return;
+    S.costos[k].splice(+i,1); save(); renderCostos();
+  });
+  sc.addEventListener('change', e=>{ if(e.target.dataset.n){ renderProductos(); } });
+  $('#addSupply').addEventListener('click', ()=>{ S.costos.insumos.push({id:'i'+uid(), nombre:'Nuevo insumo', costo:0}); save(); renderCostos(); const r = $$('#supplies .cost-row'); r[r.length-1].querySelector('input').select(); });
+  $('#addPaper').addEventListener('click', ()=>{ S.costos.papeles.push({id:'h'+uid(), nombre:'Nuevo papel', costo:0}); save(); renderCostos(); const r = $$('#papers .cost-row'); r[r.length-1].querySelector('input').select(); });
+  $('#exportData').addEventListener('click', ()=>{
+    const blob = new Blob([JSON.stringify(S, null, 2)], {type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'cotizador-copia-' + new Date().toISOString().slice(0,10) + '.json'; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+  });
+  $('#importData').addEventListener('click', ()=>$('#importFile').click());
+  $('#importFile').addEventListener('change', async e=>{
+    const f = e.target.files[0]; if(!f) return;
+    try{
+      const d = JSON.parse(await f.text());
+      if(!d.costos || !Array.isArray(d.productos)) throw 0;
+      if(!confirm('Esto reemplaza tus costos, productos e historial por los de la copia. ¿Seguir?')) return;
+      localStorage.setItem(KEY, JSON.stringify(d)); load(); renderAll(); fillOrderFields(); toast('Copia cargada ✔');
+    }catch(err){ toast('Ese archivo no es una copia válida'); }
+    e.target.value = '';
+  });
+}
+function openHelper(path, help){
+  const [kind, unit] = help.split('|');
+  const txt = {
+    paquete: ['Precio del paquete', unit==='hojas'?'Cantidad de hojas del paquete':'Cantidad de unidades del paquete'],
+    tinta: ['Precio de las tintas (todas las botellas)', 'Hojas que rinden (aprox.)'],
+    iman: ['Precio del paquete o rollo de imán', 'Hojas A4 que salen']
+  }[kind];
+  sheet(`<div class="grab"></div><h2>🧮 Calcular</h2>
+    <p class="muted" style="margin:0">${txt[0]} ÷ ${txt[1].toLowerCase()}.</p>
+    <label class="f">${txt[0]}</label><div class="pref"><span class="cur">${esc(cur())}</span><input class="in" id="hA" inputmode="decimal"></div>
+    <label class="f">${txt[1]}</label><input class="in" id="hB" inputmode="decimal">
+    ${kind==='tinta'?'<p class="muted small" style="margin:6px 0 0">Si tu tinta rinde, por ejemplo, unas 1.000 hojas con fotos, usa ese número. Mejor quedarse corto que pasarse.</p>':''}
+    <div class="note" style="margin-top:12px">Resultado: <b id="hR">—</b></div>
+    <div class="btns two"><button class="btn ghost" id="hCancel">Cancelar</button><button class="btn dark" id="hOk">Usar este valor</button></div>`);
+  let res = NaN;
+  const upd = ()=>{ const a = num($('#hA').value, NaN), b = num($('#hB').value, NaN); res = (a>0&&b>0) ? Math.round(a/b*10000)/10000 : NaN; $('#hR').textContent = isFinite(res) ? money(res) + (res<0.01?` (${fmtIn(res)})`:'') : '—'; };
+  $('#hA').oninput = $('#hB').oninput = upd;
+  $('#hCancel').onclick = closeSheet;
+  $('#hOk').onclick = ()=>{ if(!isFinite(res)){ toast('Completa los dos números'); return; } setPath(path, res); save(); closeSheet(); renderCostos(); toast('Costo actualizado ✔'); };
+  setTimeout(()=>$('#hA').focus(), 100);
+}
+
+/* ================= INSTALAR EN EL CELULAR ================= */
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); installEvt = e; renderInstall(); });
+window.addEventListener('appinstalled', ()=>{ installEvt = null; renderInstall(); toast('¡Listo! Ya la tienes en tu celular ✔'); });
+function isStandalone(){ return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+function renderInstall(){
+  const el = $('#installBody'); if(!el) return;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if(isStandalone()){ el.innerHTML = '<p class="muted" style="margin:0">✔ Ya la tienes instalada. Ábrela desde el ícono de tu pantalla de inicio.</p>'; return; }
+  if(installEvt){
+    el.innerHTML = `<div class="install"><p class="grow muted small" style="margin:0">Agrégala a tu pantalla de inicio y ábrela como una app, también sin internet.</p><button class="btn dark sm" id="doInstall">Instalar</button></div>`;
+    $('#doInstall').onclick = async ()=>{ installEvt.prompt(); try{ await installEvt.userChoice; }catch(e){} installEvt = null; renderInstall(); };
+    return;
+  }
+  el.innerHTML = ios
+    ? `<p class="muted small" style="margin:0">En iPhone: ábrela en <b>Safari</b>, toca el botón <b>Compartir</b> (el cuadrado con la flecha ↑) y elige <b>“Agregar a inicio”</b>.</p>`
+    : `<p class="muted small" style="margin:0">En Android: en Chrome, toca el menú <b>⋮</b> (arriba a la derecha) y elige <b>“Instalar app”</b> o <b>“Agregar a la pantalla de inicio”</b>.</p>`;
+}
+
+/* ================= BIENVENIDA (primera vez) ================= */
+function openWelcome(){
+  const c = S.costos;
+  sheet(`<div class="grab"></div><h2>👋 ¡Hola! Vamos a dejarla lista</h2>
+    <p class="muted" style="margin:0 0 4px">Tres datos y empiezas a cotizar con tus números. Todo se puede cambiar después en “Mis costos”.</p>
+    <label class="f" for="w-pais">1. ¿Dónde vendes?</label>
+    <select class="in" id="w-pais"><option value="">Elegir…</option>${PAISES.map(([id,n,sym])=>`<option value="${id}">${n} (${sym})</option>`).join('')}<option value="otro">Otro país</option></select>
+    <div id="w-otro" style="display:none"><label class="f" for="w-moneda">Símbolo de tu moneda</label><input class="in" id="w-moneda" maxlength="5" placeholder="Ej.: $, S/, Bs"></div>
+    <label class="f" for="w-hora">2. ¿Cuánto vale una hora de tu trabajo?</label>
+    <div class="pref"><span class="cur w-cur">${esc(cur())}</span><input class="in" id="w-hora" inputmode="decimal" placeholder="En tu moneda"></div>
+    <p class="muted small" style="margin:6px 0 0">Lo que cobrarías por una hora de diseñar, imprimir, cortar y armar.</p>
+    <label class="f">3. Tu papel fotográfico (el que más usas)</label>
+    <div class="grid2">
+      <div><div class="pref"><span class="cur w-cur">${esc(cur())}</span><input class="in" id="w-paq" inputmode="decimal" placeholder="Precio"></div></div>
+      <div><input class="in" id="w-hojas" inputmode="numeric" placeholder="Hojas"></div>
+    </div>
+    <p class="muted small" style="margin:6px 0 0">Precio del paquete y cuántas hojas trae. Ej.: 20 hojas.</p>
+    <div class="note" style="margin-top:12px">💡 <span>La tinta, el imán y los otros papeles quedan con valores de ejemplo. Ajústalos cuando puedas en “Mis costos”.</span></div>
+    <div class="btns"><button class="btn dark" id="w-ok">Listo, empezar a cotizar</button>
+    <button class="btn ghost" id="w-skip">Ahora no (usar valores de ejemplo)</button></div>`);
+  const setCur = s => $$('.w-cur').forEach(x=>x.textContent = s);
+  $('#w-pais').onchange = e=>{
+    const p = PAISES.find(x=>x[0]===e.target.value);
+    $('#w-otro').style.display = e.target.value==='otro' ? '' : 'none';
+    setCur(p ? p[2] : ($('#w-moneda').value || cur()));
+  };
+  $('#w-moneda').oninput = e=> setCur(e.target.value || '$');
+  const finish = ()=>{ c.setup = true; save(); closeSheet(); renderAll(); fillOrderFields(); };
+  $('#w-skip').onclick = ()=>{ finish(); toast('Puedes cambiar todo en “Mis costos”'); };
+  $('#w-ok').onclick = ()=>{
+    const pv = $('#w-pais').value, p = PAISES.find(x=>x[0]===pv);
+    if(!pv){ toast('Elige tu país'); return; }
+    const hora = num($('#w-hora').value, NaN);
+    if(!(hora > 0)){ toast('Escribe el valor de tu hora'); return; }
+    c.pais = pv;
+    if(p){ c.moneda = p[2]; c.formato = p[3]; } else if($('#w-moneda').value.trim()) c.moneda = $('#w-moneda').value.trim();
+    c.hora = hora;
+    const paq = num($('#w-paq').value, NaN), hj = num($('#w-hojas').value, NaN);
+    if(paq > 0 && hj > 0){ const f = c.papeles.find(x=>x.id==='foto200'); if(f) f.costo = Math.round(paq/hj*10000)/10000; }
+    finish(); toast('¡Listo! Ya cotizas con tus números ✔');
+  };
+}
+
+/* ================= GENERAL ================= */
+function sheet(html){ $('#sheet').innerHTML = html; $('#sheetBg').classList.add('on'); document.body.style.overflow='hidden'; }
+function closeSheet(){ $('#sheetBg').classList.remove('on'); document.body.style.overflow=''; $('#sheet').oninput = $('#sheet').onchange = $('#sheet').onclick = null; }
+$('#sheetBg').addEventListener('click', e=>{ if(e.target.id==='sheetBg') closeSheet(); });
+let toastT;
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(()=>el.classList.remove('on'), 2200); }
+async function copy(t, ok){
+  try{ await navigator.clipboard.writeText(t); toast(ok); }
+  catch(e){ const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); toast(ok); }catch(_){ toast('No se pudo copiar'); } ta.remove(); }
+}
+const TITLES = {
+  cotizar:['Cotizador','Carga el pedido y te digo cuánto cobrar.'],
+  historial:['Historial','Tus presupuestos y pedidos guardados.'],
+  productos:['Mis productos','Medidas, papel y tiempos de cada producto.'],
+  costos:['Mis costos','Se configura una vez. Después, solo cotizas.']
+};
+function go(tab){
+  $$('nav.tabs button').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab));
+  $$('section.screen').forEach(s=>s.classList.toggle('on', s.id==='s-'+tab));
+  $('#screenTitle').textContent = TITLES[tab][0]; $('#screenSub').textContent = TITLES[tab][1];
+  if(tab==='cotizar'){ fillOrderFields(); renderLines(); renderResult(); }
+  if(tab==='historial') renderHistorial();
+  if(tab==='productos') renderProductos();
+  if(tab==='costos') renderCostos();
+  window.scrollTo(0,0);
+}
+$$('nav.tabs button').forEach(b=>b.addEventListener('click', ()=>go(b.dataset.tab)));
+$('#demoWarn').addEventListener('click', ()=>go('costos'));
+function renderAll(){ renderLines(); renderResult(); renderProductos(); renderCostos(); renderHistorial(); }
+
+load();
+bindCotizar(); bindHistorial(); bindProductos(); bindCostos();
+fillOrderFields(); renderAll();
+if(!S.costos.setup) setTimeout(openWelcome, 300);
+
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  window.addEventListener('load', ()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
